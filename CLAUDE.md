@@ -18,7 +18,7 @@
 - 分析では相関を因果のように表現しない。データが少ないときは結果を出さない。
 - 記録しなかった日へのペナルティ、記録を強制する仕組みは作らない。
 - 装飾・アニメーションより使いやすさを優先。OSの「動きを減らす」設定を守る。
-- 画面・スクリーンショット・日記の内容を外部サービス（UXKIN など外部の MCP・プラグイン）に送らない。使うのは frontend-design と既存の Skill だけ（`docs/decisions/0001`）。
+- 画面・スクリーンショット・日記の内容を外部サービス（UXKIN など外部の MCP・プラグイン）に送らない。使うのは frontend-design と既存の Skill、プロジェクト内の `.claude/skills/`（pixel-art・diary-theme）だけ（`docs/decisions/0001`・`0006`）。テーマを足すときは diary-theme の手順に従う。
 - 保存は `src/data/` の窓口だけを通す（保存方式を後で変えられるように）。データ形式とバックアップ形式には版番号を付ける。
 
 ## 資料の場所
@@ -27,6 +27,7 @@
 - 調査結果：`docs/research/`
 - 心理学の根拠と言葉づかい：`docs/evidence-policy.md`
 - デザイン・テーマ・動き：`docs/design.md`
+- `docs/` は公開しない。このリポジトリでは `.gitignore` で外し、`docs` フォルダ自体を非公開リポジトリ（natuna002708/diary-app-docs）として別にコミット・push する（`docs/decisions/0007`）
 
 ## コマンド
 `C:\diary-app` で実行する。
