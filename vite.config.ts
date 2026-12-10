@@ -7,6 +7,10 @@ const base = process.env.BASE_PATH ?? '/diary-app/'
 
 export default defineConfig({
   base,
+  build: {
+    // 小さな文字ファイルを CSS に埋め込まない（CSP の font-src を 'self' だけに保つため）
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined),
+  },
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
