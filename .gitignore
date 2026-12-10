@@ -16,3 +16,4 @@ diary-backup-*.zip
 dev-dist/
 # 資料（要件・調査）は公開してよいか持ち主の確認待ち。確認がとれるまで手元だけに置く
 docs/
+.claude/launch.json

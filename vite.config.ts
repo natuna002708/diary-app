@@ -16,15 +16,15 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
-        name: '日記アプリ（試作）',
-        short_name: '日記試作',
-        description: '端末の中だけに保存する日記アプリの試作',
+        name: '日記',
+        short_name: '日記',
+        description: '端末の中だけに保存する、自分用の日記',
         lang: 'ja',
         start_url: base,
         scope: base,
         display: 'standalone',
-        background_color: '#fff8f9',
-        theme_color: '#fde6ea',
+        background_color: '#f2e6d8',
+        theme_color: '#f2e6d8',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -34,6 +34,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        // 丸ゴシックは文字の範囲ごとに小さく分かれている。全部を先に入れると重いので、使った分だけ端末に残す
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.endsWith('.woff2'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'fonts', expiration: { maxEntries: 400 } },
+          },
+        ],
       },
     }),
   ],

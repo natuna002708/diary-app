@@ -1,4 +1,6 @@
 import { mount } from 'svelte'
+import '@fontsource/zen-maru-gothic/400.css'
+import '@fontsource/zen-maru-gothic/700.css'
 import './app.css'
 import App from './App.svelte'
 import { logError } from './data'
