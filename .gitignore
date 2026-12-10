@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.log
+.env
+.env.*
+.claude/settings.local.json
+# 日記データのバックアップを誤って入れない
+*.diary-backup
+backups/
+diary-backup-*.zip
+*.zip
+dev-dist/
+# 資料（要件・調査）は公開してよいか持ち主の確認待ち。確認がとれるまで手元だけに置く
+docs/
