@@ -66,7 +66,7 @@ export interface Photo {
 }
 
 export type LateNightRule = 'previous' | 'same'
-export type ThemeId = 'milktea' | 'yoru' | 'soda'
+export type ThemeId = 'milktea' | 'ballet' | 'pixel' | 'simple' | 'mode' | 'yoru' | 'soda'
 
 export interface Settings {
   theme: ThemeId

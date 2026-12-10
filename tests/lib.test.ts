@@ -94,3 +94,13 @@ describe('生理のつけ忘れ', () => {
     expect(periodStarts([d('2026-12-01', p), d('2026-12-03', p), d('2026-12-29', p)])).toEqual(['2026-12-01', '2026-12-29'])
   })
 })
+
+describe('グラフ用の並び', () => {
+  it('月の日数ぶん並び、ない日は null', async () => {
+    const { dailySeries } = await import('../src/lib/stats')
+    const s = dailySeries('2026-02', [d('2026-02-03', { mood: 4 }), d('2026-03-01', { mood: 1 })], (x) => x.mood ?? null)
+    expect(s).toHaveLength(28)
+    expect(s[2]).toBe(4)
+    expect(s.filter((v) => v != null)).toHaveLength(1)
+  })
+})

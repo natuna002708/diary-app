@@ -82,3 +82,17 @@ export function monthSummary(days: DayRecord[], topN = 5): MonthSummary {
     sleepAverage: sleeps.length ? Math.round(sleeps.reduce((a, b) => a + b, 0) / sleeps.length) : null,
   }
 }
+
+/** 折れ線グラフを出すのに必要な、その月の記録の日数（少ないと線が意味を持たないため） */
+export const MIN_CHART_DAYS = 7
+
+/** 月の1日〜月末について、日ごとの値を並べる（ない日は null） */
+export function dailySeries(month: string, days: DayRecord[], pick: (d: DayRecord) => number | null): (number | null)[] {
+  const [y, m] = month.split('-').map(Number)
+  const n = new Date(y, m, 0).getDate()
+  const byDay = new Map(days.filter((d) => !d.deleted && d.date.startsWith(month)).map((d) => [Number(d.date.slice(8, 10)), d]))
+  return Array.from({ length: n }, (_, i) => {
+    const d = byDay.get(i + 1)
+    return d ? pick(d) : null
+  })
+}

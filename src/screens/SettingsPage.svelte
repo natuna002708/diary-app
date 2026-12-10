@@ -74,25 +74,41 @@
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
 
-  const shareExport = () =>
-    run('バックアップの書き出し', async () => {
+  // iPhone は「押した直後」でないと共有シートを開けない（NotAllowedError）。
+  // そこで ①ファイルを作る → ②もう一度押して保存先をえらぶ、の2段階にする
+  let prepared = $state<File | null>(null)
+
+  const prepareExport = () =>
+    run('バックアップの準備', async () => {
       const file = await makeFile()
       if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: file.name })
-        } catch (e) {
-          if (e instanceof DOMException && e.name === 'AbortError') {
-            message = '書き出しをやめました'
-            return
-          }
-          throw e
-        }
+        prepared = file
       } else {
         download(file)
+        await markExported()
+        message = `ダウンロードしました（${formatBytes(file.size)}）`
       }
-      await markExported()
-      message = `書き出しました（${formatBytes(file.size)}）`
     })
+
+  function shareExport() {
+    const file = prepared
+    if (!file) return
+    // await の前に share を呼ぶ（押した直後のうちに）
+    navigator.share({ files: [file], title: file.name }).then(
+      async () => {
+        prepared = null
+        await markExported()
+        message = `書き出しました（${formatBytes(file.size)}）`
+      },
+      (e) => {
+        if (e instanceof DOMException && e.name === 'AbortError') {
+          message = 'やめました。もう一度「保存先をえらぶ」を押せます'
+          return
+        }
+        message = `うまくいきませんでした：${logError('バックアップの共有', e).message}`
+      },
+    )
+  }
 
   const downloadExport = () =>
     run('バックアップの書き出し', async () => {
@@ -176,7 +192,11 @@
       {#if lastExportDays != null}<br />最後に書き出したのは {lastExportDays === 0 ? 'きょう' : `${lastExportDays}日前`}です。{/if}
     </p>
     <div class="row">
-      <button class="primary" onclick={shareExport} disabled={!!busy}>書き出す</button>
+      {#if prepared}
+        <button class="primary" onclick={shareExport}>保存先をえらぶ（{formatBytes(prepared.size)}）</button>
+      {:else}
+        <button class="primary" onclick={prepareExport} disabled={!!busy}>書き出す</button>
+      {/if}
       <button class="soft" onclick={downloadExport} disabled={!!busy}>ダウンロードで書き出す</button>
     </div>
     <label class="soft file">

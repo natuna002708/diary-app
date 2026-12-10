@@ -2,7 +2,7 @@
   import type { DayRecord, OptionItem, Photo } from '../data'
   import MoodFace from './MoodFace.svelte'
   import { formatDateJa, formatDuration, sleepMinutes } from '../lib/dates'
-  import { MOOD_LABELS } from '../lib/themes'
+  import { MOOD_LABELS, type IconSet } from '../lib/themes'
   import { fullUrl, thumbUrl } from '../lib/photoUrl'
 
   let {
@@ -11,7 +11,7 @@
     photos,
     options,
     shape,
-  }: { date: string; day: DayRecord | undefined; photos: Photo[]; options: OptionItem[]; shape: 'bean' | 'moon' | 'drop' } = $props()
+  }: { date: string; day: DayRecord | undefined; photos: Photo[]; options: OptionItem[]; shape: IconSet } = $props()
 
   const label = (id: string) => options.find((o) => o.id === id)?.label
   const names = (ids: string[]) => ids.map(label).filter(Boolean).join('、')
@@ -26,7 +26,7 @@
     <p class="fine">この日の記録はありません。</p>
   {:else}
     {#if day?.mood}
-      <p class="dv-mood"><MoodFace mood={day.mood} size={40} {shape} /><span>{MOOD_LABELS[day.mood]}</span></p>
+      <p class="dv-mood"><MoodFace mood={day.mood} size={40} set={shape} /><span>{MOOD_LABELS[day.mood]}</span></p>
     {/if}
     <dl>
       {#if day?.emotions.length}<dt>気持ち</dt><dd>{names(day.emotions)}</dd>{/if}

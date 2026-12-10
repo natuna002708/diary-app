@@ -25,10 +25,11 @@
   const optionsQ = live(() => watchOptions(), [] as OptionItem[])
   const byDate = $derived(new Map(daysQ.value.map((d) => [d.date, d])))
   const photoDates = $derived(new Set(photosQ.value.map((p) => p.date)))
-  const shape = $derived(themeById(settings.theme).face)
+  const shape = $derived(themeById(settings.theme).icons)
 
   const cells = $derived.by(() => {
-    const lead = new Date(first + 'T00:00').getDay()
+    // 月曜始まり
+    const lead = (new Date(first + 'T00:00').getDay() + 6) % 7
     const n = Number(last.slice(8, 10))
     return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => addDays(first, i))] as (string | null)[]
   })
@@ -50,8 +51,8 @@
       <button class="icon-btn" onclick={() => shiftMonth(1)} aria-label="次の月"><Icon name="right" /></button>
     </nav>
     <div class="grid" role="grid" aria-label="カレンダー">
-      {#each ['日', '月', '火', '水', '木', '金', '土'] as w, i}
-        <div class="wd" class:sun={i === 0} class:sat={i === 6} role="columnheader">{w}</div>
+      {#each ['月', '火', '水', '木', '金', '土', '日'] as w, i}
+        <div class="wd" class:sat={i === 5} class:sun={i === 6} role="columnheader">{w}</div>
       {/each}
       {#each cells as c}
         {#if c}
@@ -66,7 +67,7 @@
           >
             <span class="num">{Number(c.slice(8))}</span>
             <span class="face">
-              {#if d?.mood}<MoodFace mood={d.mood} size={28} {shape} />{:else if d}<span class="dot" aria-hidden="true"></span>{/if}
+              {#if d?.mood}<MoodFace mood={d.mood} size={40} set={shape} />{:else if d}<span class="dot" aria-hidden="true"></span>{/if}
             </span>
             <span class="marks" aria-hidden="true">
               {#if photoDates.has(c)}<Icon name="camera" size={11} />{/if}

@@ -33,7 +33,7 @@
   } from '../lib/dates'
   import { cycleInfo, frequentTimes } from '../lib/stats'
   import { questionFor, WRITING_HINTS } from '../lib/questions'
-  import { MOOD_LABELS, themeById } from '../lib/themes'
+  import { MOOD_LABELS, MOOD_ORDER, themeById } from '../lib/themes'
   import { thumbUrl } from '../lib/photoUrl'
   import { openDay, showToast, ui } from '../lib/ui.svelte'
 
@@ -46,7 +46,7 @@
   const optionsQ = live(() => watchOptions(), [] as OptionItem[])
   const allDaysQ = live(() => watchAllDays(), [] as DayRecord[])
 
-  const shape = $derived(themeById(settings.theme).face)
+  const shape = $derived(themeById(settings.theme).icons)
   const now = new Date()
   const realToday = $derived(diaryToday(now, settings.lateNight))
   const isToday = $derived(date === realToday)
@@ -299,10 +299,9 @@
   <section class="mood-sheet" aria-labelledby="mood-h">
     <h2 id="mood-h" class="visually-hidden">きょうの気分</h2>
     <div class="moods" role="radiogroup" aria-label="きょうの気分">
-      {#each [1, 2, 3, 4, 5] as const as m}
-        <button class="mood" class:on={day?.mood === m} role="radio" aria-checked={day?.mood === m} onclick={() => pickMood(m)}>
-          <MoodFace mood={m} size={52} {shape} />
-          <span>{MOOD_LABELS[m]}</span>
+      {#each MOOD_ORDER as m}
+        <button class="mood" class:on={day?.mood === m} role="radio" aria-checked={day?.mood === m} aria-label={MOOD_LABELS[m]} onclick={() => pickMood(m)}>
+          <MoodFace mood={m} size={56} set={shape} />
         </button>
       {/each}
     </div>
@@ -459,7 +458,7 @@
     <section class="memory" aria-label={memory.label}>
       <h2>{memory.label}</h2>
       <button class="memory-card" onclick={() => memory && openDay(memory.day.date)}>
-        {#if memory.day.mood}<MoodFace mood={memory.day.mood} size={40} {shape} />{/if}
+        {#if memory.day.mood}<MoodFace mood={memory.day.mood} size={40} set={shape} />{/if}
         <span class="memory-text">
           {memory.day.goodThings || memory.day.text || [...memory.day.emotions, ...memory.day.activities].map(labelOf).filter(Boolean).join('・') || 'ひらく'}
         </span>
